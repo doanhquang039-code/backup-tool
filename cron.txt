@@ -1,0 +1,2 @@
+*/1 * * * * node /app/src/index.js backup /data/test-folder
+
