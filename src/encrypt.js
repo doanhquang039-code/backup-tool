@@ -8,18 +8,25 @@ function getKey(password) {
 }
 
 function encryptFile(filePath, password) {
-  const key = getKey(password);
-  const iv = Buffer.alloc(16, 0);
+  return new Promise((resolve, reject) => {
+    const key = getKey(password);
+    const iv = Buffer.alloc(16, 0);
 
-  const cipher = crypto.createCipheriv(algorithm, key, iv);
+    const cipher = crypto.createCipheriv(algorithm, key, iv);
 
-  const input = fs.createReadStream(filePath);
-  const output = fs.createWriteStream(filePath + '.enc');
+    const input = fs.createReadStream(filePath);
+    const outputPath = filePath + '.enc';
+    const output = fs.createWriteStream(outputPath);
 
-  input.pipe(cipher).pipe(output);
+    input.pipe(cipher).pipe(output);
 
-  output.on('finish', () => {
-    console.log('🔐 Đã mã hóa:', filePath + '.enc');
+    output.on('finish', () => {
+      console.log('🔐 Đã mã hóa:', outputPath);
+      resolve(outputPath);
+    });
+
+    input.on('error', reject);
+    output.on('error', reject);
   });
 }
 

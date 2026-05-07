@@ -8,18 +8,25 @@ function getKey(password) {
 }
 
 function decryptFile(filePath, password) {
-  const key = getKey(password);
-  const iv = Buffer.alloc(16, 0);
+  return new Promise((resolve, reject) => {
+    const key = getKey(password);
+    const iv = Buffer.alloc(16, 0);
 
-  const decipher = crypto.createDecipheriv(algorithm, key, iv);
+    const decipher = crypto.createDecipheriv(algorithm, key, iv);
 
-  const input = fs.createReadStream(filePath);
-  const output = fs.createWriteStream(filePath.replace('.enc', ''));
+    const input = fs.createReadStream(filePath);
+    const outputPath = filePath.replace('.enc', '');
+    const output = fs.createWriteStream(outputPath);
 
-  input.pipe(decipher).pipe(output);
+    input.pipe(decipher).pipe(output);
 
-  output.on('finish', () => {
-    console.log('🔓 Đã giải mã:', output.path);
+    output.on('finish', () => {
+      console.log('🔓 Đã giải mã:', outputPath);
+      resolve(outputPath);
+    });
+
+    input.on('error', reject);
+    output.on('error', reject);
   });
 }
 
